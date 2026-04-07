@@ -625,69 +625,146 @@ function drawPlayer() {
   ctx.translate(p.x, p.y);
 
   const bob = p.isMoving ? Math.sin(p.bobPhase) * 1.8 : 0;
+  const t = Date.now() / 1000;
+
+  // Ambient body glow
+  const glowAlpha = 0.12 + Math.sin(t * 2) * 0.04;
+  const grad = ctx.createRadialGradient(0, bob, 3, 0, bob, 22);
+  grad.addColorStop(0, `rgba(0,200,255,${glowAlpha})`);
+  grad.addColorStop(1, 'rgba(0,200,255,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, bob, 22, 0, Math.PI * 2);
+  ctx.fill();
 
   // Shadow
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
-  ctx.ellipse(1, 12, 9, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(1, 14, 10, 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Gun (drawn before body so body overlaps at base)
+  // Energy weapon (drawn before body so body overlaps at base)
   ctx.save();
   ctx.rotate(p.angle);
-  ctx.fillStyle = '#aaa';
-  ctx.fillRect(3, -2, 16, 4);       // barrel
-  ctx.fillStyle = '#888';
-  ctx.fillRect(3, -2, 6, 2);        // grip detail
+  // Main barrel — dark angular frame
+  ctx.fillStyle = '#1a2535';
+  ctx.fillRect(2, -3, 19, 6);
+  ctx.fillStyle = '#2a3a50';
+  ctx.fillRect(2, -2, 19, 4);
+  // Energy channel strip
+  ctx.fillStyle = '#0099cc';
+  ctx.fillRect(5, -1, 12, 2);
+  // Charge cells
+  ctx.fillStyle = '#00ccff';
+  ctx.fillRect(5, -3, 4, 1);
+  ctx.fillRect(11, -3, 4, 1);
+  ctx.fillRect(5, 2, 4, 1);
+  ctx.fillRect(11, 2, 4, 1);
+  // Barrel tip glow
+  const tipPulse = 0.6 + Math.sin(t * 5) * 0.2;
+  ctx.shadowColor = '#00ccff';
+  ctx.shadowBlur = 6;
+  ctx.fillStyle = `rgba(0,210,255,${tipPulse})`;
+  ctx.fillRect(19, -1, 3, 2);
+  ctx.shadowBlur = 0;
   // Muzzle flash
   if (p.muzzleFlash > 0) {
     const fa = p.muzzleFlash / 90;
-    ctx.fillStyle = `rgba(255,230,80,${fa})`;
+    ctx.shadowColor = '#00ffff';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = `rgba(0,220,255,${fa})`;
     ctx.beginPath();
-    ctx.arc(22, 0, 5 * fa + 2, 0, Math.PI * 2);
+    ctx.arc(23, 0, 5 * fa + 3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = `rgba(255,255,200,${fa * 0.7})`;
+    ctx.fillStyle = `rgba(255,255,255,${fa * 0.8})`;
     ctx.beginPath();
-    ctx.arc(22, 0, 2, 0, Math.PI * 2);
+    ctx.arc(23, 0, 2, 0, Math.PI * 2);
     ctx.fill();
+    ctx.shadowBlur = 0;
   }
   ctx.restore();
 
-  // Legs (animated)
-  if (p.isMoving) {
-    const legSwing = Math.sin(p.legPhase) * 4;
-    ctx.fillStyle = '#2a9d8f';
-    ctx.fillRect(-5, 5 + bob, 4, 8 + legSwing);
-    ctx.fillRect(1, 5 + bob, 4, 8 - legSwing);
-  } else {
-    ctx.fillStyle = '#2a9d8f';
-    ctx.fillRect(-5, 5 + bob, 4, 8);
-    ctx.fillRect(1, 5 + bob, 4, 8);
-  }
+  // Mechanical legs
+  const legSwing = p.isMoving ? Math.sin(p.legPhase) * 4 : 0;
+  // Left leg — thigh + shin + knee joint
+  ctx.fillStyle = '#1a2535';
+  ctx.fillRect(-7, 5 + bob, 6, 5 + legSwing);
+  ctx.fillStyle = '#111a24';
+  ctx.fillRect(-7, 10 + bob + legSwing, 6, 5);
+  ctx.fillStyle = '#00aadd';
+  ctx.fillRect(-7, 9 + bob + legSwing, 6, 1);   // knee glow
+  // Right leg
+  ctx.fillStyle = '#1a2535';
+  ctx.fillRect(1, 5 + bob, 6, 5 - legSwing);
+  ctx.fillStyle = '#111a24';
+  ctx.fillRect(1, 10 + bob - legSwing, 6, 5);
+  ctx.fillStyle = '#00aadd';
+  ctx.fillRect(1, 9 + bob - legSwing, 6, 1);     // knee glow
 
-  // Body
-  ctx.fillStyle = '#4ecdc4';
-  drawRoundRect(-7, -5 + bob, 14, 12, 2);
+  // Body — armored exosuit
+  ctx.fillStyle = '#111a24';
+  drawRoundRect(-8, -5 + bob, 16, 13, 2);
   ctx.fill();
-  // Body highlight
-  ctx.fillStyle = '#7ee8e4';
-  ctx.fillRect(-6, -4 + bob, 4, 4);
+  // Shoulder pads
+  ctx.fillStyle = '#1a2535';
+  ctx.fillRect(-13, -5 + bob, 6, 7);
+  ctx.fillRect(7, -5 + bob, 6, 7);
+  // Shoulder trim lines
+  ctx.fillStyle = '#00aadd';
+  ctx.fillRect(-13, -5 + bob, 6, 1);
+  ctx.fillRect(7, -5 + bob, 6, 1);
+  ctx.fillRect(-13, 1 + bob, 6, 1);
+  ctx.fillRect(7, 1 + bob, 6, 1);
+  // Body panel highlight
+  ctx.fillStyle = '#1e2d40';
+  ctx.fillRect(-7, -4 + bob, 5, 11);
+  // Side trim
+  ctx.fillStyle = '#0077aa';
+  ctx.fillRect(-8, -2 + bob, 1, 8);
+  ctx.fillRect(7, -2 + bob, 1, 8);
 
-  // Head
-  ctx.fillStyle = '#4ecdc4';
-  drawRoundRect(-5, -16 + bob, 10, 10, 2);
+  // Chest energy core (pulsing)
+  const pulse = 0.75 + Math.sin(t * 3) * 0.25;
+  ctx.shadowColor = '#00ccff';
+  ctx.shadowBlur = 10 * pulse;
+  ctx.fillStyle = `rgba(0,150,220,${pulse})`;
+  ctx.beginPath();
+  ctx.arc(0, 0 + bob, 3.5, 0, Math.PI * 2);
   ctx.fill();
-  // Head highlight
-  ctx.fillStyle = '#7ee8e4';
-  ctx.fillRect(-4, -15 + bob, 3, 3);
+  ctx.fillStyle = `rgba(180,240,255,${pulse})`;
+  ctx.beginPath();
+  ctx.arc(0, 0 + bob, 1.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
 
-  // Eye — shifts toward aim direction
-  const eyeOffX = Math.cos(p.angle) * 2.5;
-  const eyeOffY = Math.sin(p.angle) * 2;
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(-2 + eyeOffX, -11 + bob + eyeOffY, 4, 4);
-  ctx.fillStyle = '#001';
-  ctx.fillRect(-1 + eyeOffX, -10 + bob + eyeOffY, 2, 2);
+  // Helmet
+  ctx.fillStyle = '#111a24';
+  drawRoundRect(-6, -18 + bob, 12, 12, 3);
+  ctx.fill();
+  // Helmet top ridge
+  ctx.fillStyle = '#1a2535';
+  ctx.fillRect(-4, -19 + bob, 8, 3);
+  // Side antenna stripes
+  ctx.fillStyle = '#00aadd';
+  ctx.fillRect(-8, -16 + bob, 2, 5);
+  ctx.fillRect(6, -16 + bob, 2, 5);
+  // Helmet bottom trim
+  ctx.fillStyle = '#0077aa';
+  ctx.fillRect(-6, -7 + bob, 12, 1);
+
+  // Visor — glowing bar
+  const visorPulse = 0.85 + Math.sin(t * 2.5) * 0.1;
+  ctx.shadowColor = '#00ccff';
+  ctx.shadowBlur = 7;
+  ctx.fillStyle = `rgba(0,190,255,${visorPulse})`;
+  ctx.fillRect(-5, -14 + bob, 10, 4);
+  // Visor inner bright core
+  ctx.fillStyle = `rgba(180,240,255,${visorPulse * 0.6})`;
+  ctx.fillRect(-5, -14 + bob, 10, 1);
+  // Visor reflection glint
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillRect(-4, -14 + bob, 3, 1);
+  ctx.shadowBlur = 0;
 
   ctx.restore();
 }
