@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDN Test</title>
+
+  <!-- CDN: Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+  <style>
+    body { background: #0d1117; color: #e6edf3; }
+    .card { background: #161b22; border: 1px solid #30363d; }
+    .status-ok   { color: #3fb950; }
+    .status-fail { color: #f85149; }
+  </style>
+</head>
+<body class="p-4">
+  <div class="container">
+    <h1 class="mb-1">CDN Test Page</h1>
+    <p class="text-secondary mb-4">Checks whether each CDN resource loaded successfully.</p>
+
+    <div class="card p-3 mb-3">
+      <h5 class="mb-3">CDN Status</h5>
+      <table class="table table-dark table-sm mb-0">
+        <thead><tr><th>Resource</th><th>CDN</th><th>Status</th></tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+    </div>
+
+    <div class="card p-3">
+      <h5 class="mb-2">Loaded Libraries</h5>
+      <ul class="mb-0" id="lib-list"></ul>
+    </div>
+  </div>
+
+  <!-- CDN: jQuery -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  <!-- CDN: Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- CDN: Lodash -->
+  <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+  <!-- CDN: Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- CDN: Day.js -->
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js"></script>
+
+  <script>
+    const checks = [
+      { name: "Bootstrap CSS",  cdn: "jsDelivr", test: () => getComputedStyle(document.querySelector('.container')).maxWidth !== "" },
+      { name: "jQuery",         cdn: "jsDelivr", test: () => typeof $ !== "undefined" },
+      { name: "Bootstrap JS",   cdn: "jsDelivr", test: () => typeof bootstrap !== "undefined" },
+      { name: "Lodash",         cdn: "jsDelivr", test: () => typeof _ !== "undefined" },
+      { name: "Chart.js",       cdn: "jsDelivr", test: () => typeof Chart !== "undefined" },
+      { name: "Day.js",         cdn: "jsDelivr", test: () => typeof dayjs !== "undefined" },
+    ];
+
+    const tbody = document.getElementById("results");
+    let passed = 0;
+
+    checks.forEach(({ name, cdn, test }) => {
+      const ok = (() => { try { return test(); } catch { return false; } })();
+      if (ok) passed++;
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${name}</td>
+        <td><span class="badge bg-secondary">${cdn}</span></td>
+        <td class="${ok ? "status-ok" : "status-fail"}">${ok ? "✓ Loaded" : "✗ Failed"}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    const libs = [
+      typeof $ !== "undefined"         && `jQuery ${$.fn.jquery}`,
+      typeof bootstrap !== "undefined" && `Bootstrap ${bootstrap.Tooltip.VERSION}`,
+      typeof _ !== "undefined"         && `Lodash ${_.VERSION}`,
+      typeof Chart !== "undefined"     && `Chart.js ${Chart.version}`,
+      typeof dayjs !== "undefined"     && `Day.js ${dayjs().format("YYYY-MM-DD")}`,
+    ].filter(Boolean);
+
+    const ul = document.getElementById("lib-list");
+    libs.forEach(t => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+
+    document.title = `CDN Test — ${passed}/${checks.length} OK`;
+  </script>
+</body>
+</html>
